@@ -1,0 +1,66 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@theme inline {
+  --font-sans: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
+  --font-serif: "Newsreader", Georgia, Cambria, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-background: var(--cream);
+  --color-foreground: var(--ink);
+  --color-card: var(--surface);
+  --color-card-foreground: var(--ink);
+  --color-border: var(--ink-line);
+  --color-primary: var(--mandarin);
+  --color-primary-foreground: #ffffff;
+  --color-secondary: var(--forest);
+  --color-secondary-foreground: #ffffff;
+  --color-accent: var(--crest);
+  --color-accent-foreground: var(--ink);
+  --color-muted: var(--cream-soft);
+  --color-muted-foreground: var(--ink-muted);
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+}
+
+:root {
+  --radius: 0.75rem;
+  --mandarin: #FD550A;
+  --mandarin-hover: #E04704;
+  --forest: #005C47;
+  --forest-deep: #004535;
+  --crest: #E0F354;
+  --crest-hover: #D4E83E;
+  --cream: #F7F5EE;
+  --cream-soft: #EDE9DC;
+  --surface: #FFFFFF;
+  --ink: #141414;
+  --ink-muted: #5C5B55;
+  --ink-line: rgba(20, 20, 20, 0.12);
+}
+
+body {
+  background-color: var(--cream);
+  color: var(--ink);
+}
+
+.citrus-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(0, 92, 71, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 92, 71, 0.06) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+.checker-strip {
+  background-image: repeating-linear-gradient(
+    90deg,
+    #005C47 0px,
+    #005C47 22px,
+    #F7F5EE 22px,
+    #F7F5EE 44px
+  );
+}
