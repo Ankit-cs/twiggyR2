@@ -1,6 +1,7 @@
 package weather
 
 import (
+	"backend/pkg/resilience"
 	"encoding/json"
 	"fmt"
 	"net/http"
@@ -18,8 +19,9 @@ type CityWeather struct {
 }
 
 var (
-	mu    sync.RWMutex
-	cache = make(map[string]CityWeather)
+	mu      sync.RWMutex
+	cache   = make(map[string]CityWeather)
+	breaker = resilience.NewCircuitBreaker(3, 60*time.Second)
 )
 
 func GetCityWeather(city string, lat, lng float64) CityWeather {
@@ -30,12 +32,6 @@ func GetCityWeather(city string, lat, lng float64) CityWeather {
 	}
 	mu.RUnlock()
 
-	client := &http.Client{Timeout: 1500 * time.Millisecond}
-	url := fmt.Sprintf(
-		"https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f&current_weather=true",
-		lat, lng,
-	)
-
 	fallback := CityWeather{
 		City:      city,
 		TempC:     26.0,
@@ -45,8 +41,19 @@ func GetCityWeather(city string, lat, lng float64) CityWeather {
 		FetchedAt: time.Now(),
 	}
 
+	if !breaker.Allow() {
+		return fallback
+	}
+
+	client := &http.Client{Timeout: 1500 * time.Millisecond}
+	url := fmt.Sprintf(
+		"https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f&current_weather=true",
+		lat, lng,
+	)
+
 	resp, err := client.Get(url)
 	if err != nil {
+		breaker.RecordFailure()
 		return fallback
 	}
 	defer resp.Body.Close()
@@ -58,8 +65,10 @@ func GetCityWeather(city string, lat, lng float64) CityWeather {
 		} `json:"current_weather"`
 	}
 	if err := json.NewDecoder(resp.Body).Decode(&parsed); err != nil {
+		breaker.RecordFailure()
 		return fallback
 	}
+	breaker.RecordSuccess()
 
 	temp := parsed.CurrentWeather.Temperature
 	code := parsed.CurrentWeather.WeatherCode

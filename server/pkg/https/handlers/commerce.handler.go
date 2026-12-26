@@ -26,8 +26,9 @@ func writeServiceError(c fiber.Ctx, err error) error {
 	var ce *services.CommerceError
 	if errors.As(err, &ce) {
 		return c.Status(ce.Status).JSON(fiber.Map{
-			"error":   ce.Code,
-			"message": ce.Message,
+			"error":           ce.Code,
+			"message":         ce.Message,
+			"recovery_action": ce.RecoveryAction,
 		})
 	}
 	return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{

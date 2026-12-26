@@ -8,6 +8,7 @@ import (
 	"backend/pkg/mcp"
 	"backend/pkg/repositories"
 	"backend/pkg/services"
+	"time"
 
 	"github.com/gofiber/fiber/v3"
 	"github.com/gofiber/fiber/v3/middleware/cors"
@@ -33,14 +34,16 @@ func New(cfg config.Config, store *repositories.Store) *fiber.App {
 	authHandler := handlers.NewAuthHandler(authService, store)
 	commerceHandler := handlers.NewCommerceHandler(commerceService)
 	authMiddleware := middlewares.NewAuthMiddleware(authService, store)
+	idempotencyMiddleware := middlewares.NewIdempotencyMiddleware(10 * time.Minute)
 	mcpHandler := mcp.NewHandler(authMiddleware, commerceService, store)
 
 	routes.Register(app, routes.RouteDependencies{
-		Store:           store,
-		AuthHandler:     authHandler,
-		CommerceHandler: commerceHandler,
-		AuthMiddleware:  authMiddleware,
-		MCPHandler:      mcpHandler,
+		Store:                 store,
+		AuthHandler:           authHandler,
+		CommerceHandler:       commerceHandler,
+		AuthMiddleware:        authMiddleware,
+		IdempotencyMiddleware: idempotencyMiddleware,
+		MCPHandler:            mcpHandler,
 	})
 
 	return app

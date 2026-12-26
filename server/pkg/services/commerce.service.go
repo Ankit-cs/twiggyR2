@@ -17,17 +17,40 @@ import (
 )
 
 type CommerceError struct {
-	Code    string
-	Message string
-	Status  int
+	Code           string
+	Message        string
+	Status         int
+	RecoveryAction string
 }
 
 func (e *CommerceError) Error() string {
 	return e.Message
 }
 
+func recoveryForCode(code string) string {
+	switch code {
+	case "ALLERGEN_VIOLATION", "ALLERGEN_METADATA_UNKNOWN", "DIET_VIOLATION":
+		return "CHOOSE_SAFE_ALTERNATIVE"
+	case "RESTAURANT_CLOSED":
+		return "SEARCH_OPEN_RESTAURANTS"
+	case "MULTI_RESTAURANT_CART":
+		return "SET_REPLACE_CART_TRUE"
+	case "HIGH_VALUE_CONFIRMATION_REQUIRED":
+		return "CONFIRM_HIGH_VALUE_TRUE"
+	case "MISSING_CONFIRMATION_ID", "INVALID_CONFIRMATION_ID", "CONFIRMATION_EXPIRED", "CONFIRMATION_ALREADY_USED", "STALE_CONFIRMATION_ID":
+		return "CALL_PREVIEW_ORDER"
+	default:
+		return "REVIEW_INPUT"
+	}
+}
+
 func newErr(code, message string, status int) *CommerceError {
-	return &CommerceError{Code: code, Message: message, Status: status}
+	return &CommerceError{
+		Code:           code,
+		Message:        message,
+		Status:         status,
+		RecoveryAction: recoveryForCode(code),
+	}
 }
 
 type CommerceService struct {
@@ -1074,9 +1097,14 @@ func (s *CommerceService) CheckoutGroupOrder(host *models.User, code string) (*P
 	if len(g.Items) == 0 {
 		return nil, newErr("EMPTY_GROUP", "No items in group order yet.", 400)
 	}
+
+	// Saga compensating snapshot: restore host's previous cart if any group item fails validation
+	priorCart := s.store.GetCart(host.ID)
 	s.ClearCart(host)
 	for _, it := range g.Items {
 		if _, err := s.AddToCart(host, it.DishID, it.Quantity, false); err != nil {
+			s.store.SaveCart(priorCart)
+			s.audit.Append(host.ID, "group_checkout_saga", "REVOKE", map[string]any{"code": code, "reason": err.Error()})
 			return nil, err
 		}
 	}

@@ -244,11 +244,13 @@ func (h *Handler) HandlePost(c fiber.Ctx) error {
 		data, err := h.executeTool(user, toolName, args)
 		if err != nil {
 			code := "INTERNAL_ERROR"
+			recovery := "REVIEW_INPUT"
 			var ce *services.CommerceError
 			if errors.As(err, &ce) {
 				code = ce.Code
+				recovery = ce.RecoveryAction
 			}
-			errBytes, _ := json.Marshal(fiber.Map{"error": code, "message": err.Error()})
+			errBytes, _ := json.Marshal(fiber.Map{"error": code, "message": err.Error(), "recovery_action": recovery})
 			return c.JSON(fiber.Map{
 				"jsonrpc": "2.0",
 				"id":      req.ID,

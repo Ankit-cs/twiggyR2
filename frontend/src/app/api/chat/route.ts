@@ -11,6 +11,26 @@ function scrubPii(raw: string): string {
     .replace(/\b(?:\+91[\-\s]?)?[6-9]\d{9}\b/g, "[REDACTED_PHONE]");
 }
 
+const llmCircuit: Record<string, { failures: number; openUntil: number }> = {};
+
+function isCircuitOpen(provider: string): boolean {
+  const entry = llmCircuit[provider];
+  return Boolean(entry && Date.now() < entry.openUntil);
+}
+
+function recordLlmFailure(provider: string) {
+  const entry = llmCircuit[provider] || { failures: 0, openUntil: 0 };
+  entry.failures += 1;
+  if (entry.failures >= 3) {
+    entry.openUntil = Date.now() + 60_000;
+  }
+  llmCircuit[provider] = entry;
+}
+
+function recordLlmSuccess(provider: string) {
+  llmCircuit[provider] = { failures: 0, openUntil: 0 };
+}
+
 async function polishReplyWithLLM(
   userMessage: string,
   factualDraft: string,
@@ -25,7 +45,7 @@ async function polishReplyWithLLM(
   const prompt = `User said: "${scrubPii(userMessage)}"\nVerified MCP facts to communicate: "${scrubPii(factualDraft)}"\nReply:`;
 
   try {
-    if (GEMINI_API_KEY) {
+    if (GEMINI_API_KEY && !isCircuitOpen("gemini")) {
       const res = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_API_KEY}`,
         {
@@ -41,11 +61,15 @@ async function polishReplyWithLLM(
       if (res.ok) {
         const data = await res.json();
         const text = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-        if (text) return text;
+        if (text) {
+          recordLlmSuccess("gemini");
+          return text;
+        }
       }
+      recordLlmFailure("gemini");
     }
 
-    if (GROQ_API_KEY) {
+    if (GROQ_API_KEY && !isCircuitOpen("groq")) {
       for (const model of ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"]) {
         const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
           method: "POST",
@@ -66,9 +90,13 @@ async function polishReplyWithLLM(
         if (res.ok) {
           const data = await res.json();
           const text = data?.choices?.[0]?.message?.content?.trim();
-          if (text) return text;
+          if (text) {
+            recordLlmSuccess("groq");
+            return text;
+          }
         }
       }
+      recordLlmFailure("groq");
     }
   } catch {
     // Fallback to deterministic factualDraft

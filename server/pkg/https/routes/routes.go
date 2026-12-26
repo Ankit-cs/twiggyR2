@@ -11,11 +11,12 @@ import (
 )
 
 type RouteDependencies struct {
-	Store           *repositories.Store
-	AuthHandler     *handlers.AuthHandler
-	CommerceHandler *handlers.CommerceHandler
-	AuthMiddleware  *middlewares.AuthMiddleware
-	MCPHandler      *mcp.Handler
+	Store                 *repositories.Store
+	AuthHandler           *handlers.AuthHandler
+	CommerceHandler       *handlers.CommerceHandler
+	AuthMiddleware        *middlewares.AuthMiddleware
+	IdempotencyMiddleware *middlewares.IdempotencyMiddleware
+	MCPHandler            *mcp.Handler
 }
 
 func Register(app *fiber.App, deps RouteDependencies) {
@@ -45,12 +46,12 @@ func Register(app *fiber.App, deps RouteDependencies) {
 	api.Get("/dishes/recommend", deps.AuthMiddleware.RequireAuth, deps.CommerceHandler.RecommendDishes)
 
 	api.Get("/cart", deps.AuthMiddleware.RequireAuth, deps.CommerceHandler.ViewCart)
-	api.Post("/cart/items", deps.AuthMiddleware.RequireAuth, deps.CommerceHandler.AddToCart)
+	api.Post("/cart/items", deps.AuthMiddleware.RequireAuth, deps.IdempotencyMiddleware.Handle, deps.CommerceHandler.AddToCart)
 	api.Patch("/cart/items/:dishId", deps.AuthMiddleware.RequireAuth, deps.CommerceHandler.UpdateCartItem)
 	api.Delete("/cart", deps.AuthMiddleware.RequireAuth, deps.CommerceHandler.ClearCart)
 
 	api.Post("/orders/preview", deps.AuthMiddleware.RequireAuth, deps.CommerceHandler.PreviewOrder)
-	api.Post("/orders", deps.AuthMiddleware.RequireAuth, deps.CommerceHandler.PlaceOrder)
+	api.Post("/orders", deps.AuthMiddleware.RequireAuth, deps.IdempotencyMiddleware.Handle, deps.CommerceHandler.PlaceOrder)
 	api.Get("/orders/usual", deps.AuthMiddleware.RequireAuth, deps.CommerceHandler.GetUsualDishes)
 	api.Get("/orders", deps.AuthMiddleware.RequireAuth, deps.CommerceHandler.ListOrders)
 	api.Get("/orders/:id", deps.AuthMiddleware.RequireAuth, deps.CommerceHandler.TrackOrder)
