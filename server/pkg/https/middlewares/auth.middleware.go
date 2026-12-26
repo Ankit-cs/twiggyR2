@@ -33,7 +33,25 @@ func (m *AuthMiddleware) Authenticate(c fiber.Ctx) (*models.User, bool) {
 	}
 	user, ok := m.store.GetUserByID(claims.UserID)
 	if !ok {
-		return nil, false
+		// Serverless cold-start resilience: hydrate user from signed JWT claims
+		if claims.Diet == "" {
+			return nil, false
+		}
+		hydrated := m.store.CreateUserWithID(models.User{
+			ID:           claims.UserID,
+			Email:        claims.Email,
+			Name:         claims.Name,
+			PasswordHash: "jwt-hydrated",
+			Address:      claims.Address,
+			City:         claims.City,
+			Lat:          claims.Lat,
+			Lng:          claims.Lng,
+			Diet:         claims.Diet,
+			Allergens:    claims.Allergens,
+			Budget:       claims.Budget,
+			IsEvalUser:   true,
+		})
+		return &hydrated, true
 	}
 	return user, true
 }

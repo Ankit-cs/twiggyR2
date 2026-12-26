@@ -141,6 +141,23 @@ func (s *Store) GetUserByEmail(email string) (*models.User, bool) {
 	return nil, false
 }
 
+func (s *Store) CreateUserWithID(u models.User) models.User {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for i := range s.state.Users {
+		if s.state.Users[i].ID == u.ID {
+			existing := s.state.Users[i]
+			return existing
+		}
+	}
+	if u.CreatedAt == "" {
+		u.CreatedAt = time.Now().UTC().Format(time.RFC3339)
+	}
+	s.state.Users = append(s.state.Users, u)
+	s.saveStateLocked()
+	return u
+}
+
 func (s *Store) CreateUser(u models.User) models.User {
 	s.mu.Lock()
 	defer s.mu.Unlock()

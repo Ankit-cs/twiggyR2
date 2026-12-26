@@ -299,13 +299,17 @@ func (h *CommerceHandler) StreamOrder(c fiber.Ctx) error {
 	c.Set("Connection", "keep-alive")
 
 	return c.SendStreamWriter(func(w *bufio.Writer) {
-		writeEvent := func(o *models.Order) {
+		writeEvent := func(o *models.Order) bool {
 			payload, _ := json.Marshal(fiber.Map{"order": o})
-			_, _ = fmt.Fprintf(w, "data: %s\n\n", payload)
-			_ = w.Flush()
+			if _, err := fmt.Fprintf(w, "data: %s\n\n", payload); err != nil {
+				return false
+			}
+			return w.Flush() == nil
 		}
 
-		writeEvent(initial)
+		if !writeEvent(initial) {
+			return
+		}
 		if initial.Status == models.OrderDelivered || initial.Status == models.OrderCancelled {
 			return
 		}
@@ -317,7 +321,9 @@ func (h *CommerceHandler) StreamOrder(c fiber.Ctx) error {
 			if err != nil {
 				return
 			}
-			writeEvent(current)
+			if !writeEvent(current) {
+				return
+			}
 			if current.Status == models.OrderDelivered || current.Status == models.OrderCancelled {
 				return
 			}

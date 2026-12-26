@@ -15,8 +15,16 @@ type AuthService struct {
 }
 
 type TokenClaims struct {
-	UserID string `json:"sub"`
-	Email  string `json:"email"`
+	UserID    string          `json:"sub"`
+	Email     string          `json:"email"`
+	Name      string          `json:"name,omitempty"`
+	Address   string          `json:"address,omitempty"`
+	City      string          `json:"city,omitempty"`
+	Lat       float64         `json:"lat,omitempty"`
+	Lng       float64         `json:"lng,omitempty"`
+	Diet      models.DietType `json:"diet,omitempty"`
+	Allergens []string        `json:"allergens,omitempty"`
+	Budget    int             `json:"budget,omitempty"`
 	jwt.RegisteredClaims
 }
 
@@ -40,8 +48,16 @@ func (s *AuthService) GenerateJWT(user models.User) (string, error) {
 	now := time.Now().UTC()
 	exp := now.Add(time.Duration(s.cfg.JWTExpirationSeconds) * time.Second)
 	claims := TokenClaims{
-		UserID: user.ID,
-		Email:  user.Email,
+		UserID:    user.ID,
+		Email:     user.Email,
+		Name:      user.Name,
+		Address:   user.Address,
+		City:      user.City,
+		Lat:       user.Lat,
+		Lng:       user.Lng,
+		Diet:      user.Diet,
+		Allergens: user.Allergens,
+		Budget:    user.Budget,
 		RegisteredClaims: jwt.RegisteredClaims{
 			Subject:   user.ID,
 			IssuedAt:  jwt.NewNumericDate(now),
