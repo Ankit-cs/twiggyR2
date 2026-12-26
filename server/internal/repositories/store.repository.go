@@ -1,6 +1,7 @@
 package repositories
 
 import (
+	"backend/data"
 	"backend/internal/models"
 	"crypto/rand"
 	"encoding/hex"
@@ -30,11 +31,11 @@ type Store struct {
 func NewStore(datasetDir, stateFile string) (*Store, error) {
 	restBytes, err := os.ReadFile(filepath.Join(datasetDir, "restaurants.json"))
 	if err != nil {
-		return nil, err
+		restBytes = data.RestaurantsJSON
 	}
 	dishBytes, err := os.ReadFile(filepath.Join(datasetDir, "dishes.json"))
 	if err != nil {
-		return nil, err
+		dishBytes = data.DishesJSON
 	}
 
 	var restaurants []models.Restaurant

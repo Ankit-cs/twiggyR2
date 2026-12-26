@@ -21,7 +21,7 @@ func New(cfg config.Config, store *repositories.Store) *fiber.App {
 	app.Use(logger.New())
 	app.Use(recovermw.New())
 	app.Use(cors.New(cors.Config{
-		AllowOrigins:     []string{cfg.FrontendURL, "http://localhost:3000", "http://127.0.0.1:3000"},
+		AllowOrigins:     []string{cfg.FrontendURL, "https://twiggy2.vercel.app", "http://localhost:3000", "http://127.0.0.1:3000"},
 		AllowMethods:     []string{"GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"},
 		AllowHeaders:     []string{"Origin", "Content-Type", "Accept", "Authorization", "Mcp-Session-Id", "Mcp-Method", "Mcp-Name"},
 		AllowCredentials: true,
