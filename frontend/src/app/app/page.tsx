@@ -126,6 +126,31 @@ export default function GenieWorkspacePage() {
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const cloudSttRef = useRef<boolean>(false);
 
+  // Persist Genie chat history per user in localStorage
+  useEffect(() => {
+    if (!user?.id || typeof window === "undefined") return;
+    try {
+      const saved = localStorage.getItem(`twiggy_chat_${user.id}`);
+      if (saved) {
+        const parsed = JSON.parse(saved) as ChatMessage[];
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          setMessages(parsed);
+        }
+      }
+    } catch {
+      // ignore corrupted history
+    }
+  }, [user?.id]);
+
+  useEffect(() => {
+    if (!user?.id || typeof window === "undefined" || messages.length === 0) return;
+    try {
+      localStorage.setItem(`twiggy_chat_${user.id}`, JSON.stringify(messages.slice(-40)));
+    } catch {
+      // ignore quota errors
+    }
+  }, [user?.id, messages]);
+
   useEffect(() => {
     fetch("/api/speech")
       .then((r) => r.json())
@@ -531,6 +556,23 @@ export default function GenieWorkspacePage() {
               </div>
             </div>
             <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  const welcome: ChatMessage = {
+                    id: "welcome",
+                    role: "assistant",
+                    content:
+                      "Namaste! I'm **Genie**, your Twiggy AI concierge.\nTell me what you're craving in **English or Hinglish** — I'll automatically enforce your **diet, allergens, budget, and delivery ETA**.\n\nTry: `something spicy under ₹300 in 30 mins` or `kuch teekha veg 350 ke andar`.",
+                    createdAt: new Date().toISOString(),
+                  };
+                  setMessages([welcome]);
+                  if (user?.id) localStorage.removeItem(`twiggy_chat_${user.id}`);
+                }}
+                className="rounded-full bg-white/15 px-3 py-1 text-xs font-bold text-white hover:bg-white/25"
+              >
+                New Chat
+              </button>
               <button
                 type="button"
                 onClick={() => setHaanjiMode((v) => !v)}

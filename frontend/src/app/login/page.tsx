@@ -88,28 +88,47 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F7F5EE] px-4 py-10 text-[#141414] citrus-grid-bg">
-      <div className="mx-auto max-w-lg">
+    <div className="min-h-screen bg-[#F7F5EE] px-4 py-8 text-[#141414] citrus-grid-bg">
+      <div className="mx-auto max-w-5xl">
         <Link href="/" className="mb-6 inline-flex items-center gap-2 text-sm font-bold text-[#005C47]">
           ← Back to Twiggy Genie
         </Link>
 
-        <div className="overflow-hidden rounded-3xl border border-black/10 bg-white shadow-xl">
-          <div className="bg-[#005C47] px-7 py-6 text-white">
-            <div className="flex items-center justify-between">
-              <h1 className="text-2xl font-black tracking-tight">
-                {mode === "register" ? "Create Your Food Profile" : "Welcome Back"}
-              </h1>
-              <span className="rounded-full bg-[#E0F354] px-3 py-1 text-xs font-black text-[#141414]">
-                M1 AUTH
+        <div className="grid overflow-hidden rounded-3xl border border-black/10 bg-white shadow-xl lg:grid-cols-12">
+          {/* Left Split-Screen Brand & Guardrails Panel */}
+          <div className="flex flex-col justify-between bg-[#005C47] p-8 text-white lg:col-span-5">
+            <div>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E0F354] px-3 py-1 text-[11px] font-black uppercase text-[#141414]">
+                M1 Profile &amp; Guardrails
               </span>
+              <h1 className="mt-4 text-3xl font-black leading-tight tracking-tight">
+                {mode === "register" ? "Create Your Safe Food Profile" : "Welcome Back to Genie"}
+              </h1>
+              <p className="mt-2 text-sm text-white/80">
+                Your diet, allergen exclusions, city, and budget are cryptographically bound to every MCP order.
+              </p>
+
+              <ul className="mt-6 space-y-2.5 text-xs font-semibold text-white/90">
+                <li>✓ Diet Lattice: Jain &lt; Veg &lt; Eggetarian &lt; Non-Veg</li>
+                <li>✓ Transitive Allergen Closure + Unknown Metadata Block</li>
+                <li>✓ 5-Predicate HMAC Checkout &amp; &gt;₹2,000 Step-Up Gate</li>
+                <li>✓ Hinglish + Indian Voice Ordering &amp; Live SSE Tracking</li>
+              </ul>
             </div>
-            <p className="mt-1 text-sm text-white/80">
-              Your diet, allergens, city, and budget are enforced in server code on every order.
-            </p>
+
+            <div className="mt-8 rounded-2xl bg-[#FD550A] p-4 text-white">
+              <div className="text-[10px] font-black uppercase tracking-widest text-[#E0F354]">
+                Instant Judge / Demo Access
+              </div>
+              <p className="mt-1 text-xs font-medium text-white/90">
+                Need a fresh isolated user right away? Click Instant Demo Session to mint a Bearer token via{" "}
+                <code className="rounded bg-black/20 px-1 py-0.5 font-mono">/api/eval/token</code>.
+              </p>
+            </div>
           </div>
 
-          <div className="p-7">
+          {/* Right Form Panel */}
+          <div className="p-7 lg:col-span-7">
             <div className="mb-5 flex rounded-full bg-[#F7F5EE] p-1">
               <button
                 type="button"
