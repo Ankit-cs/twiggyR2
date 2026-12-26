@@ -22,8 +22,10 @@ import {
 } from "lucide-react";
 
 const QUICK_PROMPTS_EN = [
-  "Order something spicy under ₹350",
-  "South Indian veg under ₹400 in 35 mins",
+  "Order something spicy under ₹300 in 30 mins",
+  "South Indian veg under ₹400",
+  "Light Jain lunch",
+  "Something nice",
   "Make it two",
   "Swap for something less spicy",
   "My usual",
@@ -31,8 +33,9 @@ const QUICK_PROMPTS_EN = [
 ];
 
 const QUICK_PROMPTS_HINGLISH = [
-  "Kuch teekha veg mangwa do 350 ke andar",
+  "Kuch teekha veg mangwa do 300 ke andar",
   "Bina pyaz lehsun Jain khana 400 ke andar",
+  "Kuch achha mangwa do",
   "Do kar do",
   "Kam mirchi wala swap kar do",
   "Wahi mangwa do",
