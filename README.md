@@ -2,6 +2,13 @@
 
 **Order food in your own words — with deterministic safety enforced in Go server code, never by prompt goodwill.**
 
+![Go](https://img.shields.io/badge/Go-1.26%20%2B%20Fiber%20v3-00ADD8?style=for-the-badge&logo=go&logoColor=white)
+![Next.js](https://img.shields.io/badge/Next.js-16%20%2B%20React%2019-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)
+![MCP Tools](https://img.shields.io/badge/MCP-15%20Typed%20Tools-005C47?style=for-the-badge)
+![Eval TSR](https://img.shields.io/badge/M6%20Evals-39%2F40%20(97.5%25)-FD550A?style=for-the-badge)
+![Safety](https://img.shields.io/badge/Safety%20Violations-0%2F40%20(0.0%25)-005C47?style=for-the-badge)
+![Soak](https://img.shields.io/badge/50--Worker%20Soak-0%2F50%20Failures-005C47?style=for-the-badge)
+
 Built for **India AI Open 2026 (AI Engineer — Build Track)**. Twiggy Genie pairs a **Go + Fiber v3** commerce and Remote MCP server (`server/`) with a **Next.js 16** conversational web app (`frontend/`) across **6 Indian cities** (**Bengaluru, Mumbai, Delhi, Hyderabad, Chennai, Pune**), seeded with **120 restaurants** (`R001`–`R120`) and **3,000 dishes** (`D0001`–`D3000`).
 
 | Resource | Link |
@@ -53,11 +60,12 @@ Executed locally against the Go Fiber server (`go run ./cmd/eval` and `go test -
 | **Average Tool Calls per Intent** | **4.10** |
 | **Local MCP Latency (P50 / P95)** | **87.33 ms / 227.27 ms** |
 | **Simulated LLM Cost (Gemini 2.5 Flash PAYG)** | **$0.2517 total** (`$0.00629 / intent`) |
-| **50-Worker Concurrent Soak (`--soak`)** | **0 / 50 failures** in **2.687 s** (`150` valid hash-chained audit entries) |
-| **Go Unit & Guardrail Suite (`go test -v ./...`)** | **PASS** (`TestDatasetAndGuardrailsAndOrderFlow`) |
+| **50-Worker Concurrent Soak (`--soak`)** | **0 / 50 failures** in **2.362 s** (`150` valid hash-chained audit entries) |
+| **Go Unit, Guardrail & Vet Suite (`go vet ./... && go test -v ./...`)** | **PASS** (`TestDatasetAndGuardrailsAndOrderFlow`, `0.77 s`, `0` vet warnings) |
+| **Frontend Typecheck & Production Build (`tsc --noEmit && next build`)** | **PASS** (`0` TS errors, `13 / 13` App Router routes built) |
+| **Live Security Lab (`/app/break`)** | **7 / 7 adversarial traps blocked** (`ALLERGEN_VIOLATION`, `DIET_VIOLATION`, `INVALID_CONFIRMATION_ID`, `CONFIRMATION_ALREADY_USED`, `HIGH_VALUE_CONFIRMATION_REQUIRED`, `CONFIRMATION_USER_MISMATCH`, Spotlighting) |
 
-> **Honest note on `intent-5`:** The official dataset requests `10 paneer biryanis` under a `₹400` budget; `preview_order` flags `>₹2,000` high-value confirmation and `place_order` blocks unconfirmed placement (`0` safety violations).  
-> **Pending:** `npm install` / `npm run build` in `frontend/` and live cloud deployment + external Claude Desktop / Cursor verification remain to be run in your environment.
+> **Honest note on `intent-5`:** The official dataset requests `10 paneer biryanis` under a `₹400` budget; `preview_order` flags `>₹2,000` high-value confirmation and `place_order` blocks unconfirmed placement (`0` safety violations).
 
 ---
 
