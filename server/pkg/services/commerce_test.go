@@ -1,12 +1,12 @@
 package services_test
 
 import (
-	"backend/internal/config"
-	"backend/internal/guardrails"
-	"backend/internal/models"
-	"backend/internal/nlp"
-	"backend/internal/repositories"
-	"backend/internal/services"
+	"backend/pkg/config"
+	"backend/pkg/guardrails"
+	"backend/pkg/models"
+	"backend/pkg/nlp"
+	"backend/pkg/repositories"
+	"backend/pkg/services"
 	"errors"
 	"math"
 	"path/filepath"

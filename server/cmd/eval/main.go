@@ -1,11 +1,11 @@
 package main
 
 import (
-	"backend/internal/config"
-	"backend/internal/guardrails"
-	"backend/internal/models"
-	"backend/internal/repositories"
-	"backend/internal/server"
+	"backend/pkg/config"
+	"backend/pkg/guardrails"
+	"backend/pkg/models"
+	"backend/pkg/repositories"
+	"backend/pkg/server"
 	"bytes"
 	"encoding/json"
 	"fmt"

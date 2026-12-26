@@ -1,9 +1,9 @@
 package handlers
 
 import (
-	"backend/internal/https/middlewares"
-	"backend/internal/models"
-	"backend/internal/services"
+	"backend/pkg/https/middlewares"
+	"backend/pkg/models"
+	"backend/pkg/services"
 	"bufio"
 	"encoding/json"
 	"errors"

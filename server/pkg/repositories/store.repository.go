@@ -2,7 +2,7 @@ package repositories
 
 import (
 	"backend/data"
-	"backend/internal/models"
+	"backend/pkg/models"
 	"crypto/rand"
 	"encoding/hex"
 	"encoding/json"

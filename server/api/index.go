@@ -1,9 +1,9 @@
 package handler
 
 import (
-	"backend/internal/config"
-	"backend/internal/repositories"
-	"backend/internal/server"
+	"backend/pkg/config"
+	"backend/pkg/repositories"
+	"backend/pkg/server"
 	"net/http"
 	"os"
 	"sync"

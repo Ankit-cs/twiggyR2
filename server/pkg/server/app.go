@@ -1,13 +1,13 @@
 package server
 
 import (
-	"backend/internal/config"
-	"backend/internal/https/handlers"
-	"backend/internal/https/middlewares"
-	"backend/internal/https/routes"
-	"backend/internal/mcp"
-	"backend/internal/repositories"
-	"backend/internal/services"
+	"backend/pkg/config"
+	"backend/pkg/https/handlers"
+	"backend/pkg/https/middlewares"
+	"backend/pkg/https/routes"
+	"backend/pkg/mcp"
+	"backend/pkg/repositories"
+	"backend/pkg/services"
 
 	"github.com/gofiber/fiber/v3"
 	"github.com/gofiber/fiber/v3/middleware/cors"

@@ -1,9 +1,9 @@
 package middlewares
 
 import (
-	"backend/internal/models"
-	"backend/internal/repositories"
-	"backend/internal/services"
+	"backend/pkg/models"
+	"backend/pkg/repositories"
+	"backend/pkg/services"
 	"strings"
 
 	"github.com/gofiber/fiber/v3"

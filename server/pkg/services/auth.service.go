@@ -1,8 +1,8 @@
 package services
 
 import (
-	"backend/internal/config"
-	"backend/internal/models"
+	"backend/pkg/config"
+	"backend/pkg/models"
 	"fmt"
 	"time"
 

@@ -1,11 +1,11 @@
 package handlers
 
 import (
-	"backend/internal/geo"
-	"backend/internal/https/middlewares"
-	"backend/internal/models"
-	"backend/internal/repositories"
-	"backend/internal/services"
+	"backend/pkg/geo"
+	"backend/pkg/https/middlewares"
+	"backend/pkg/models"
+	"backend/pkg/repositories"
+	"backend/pkg/services"
 	"crypto/rand"
 	"encoding/hex"
 	"strings"

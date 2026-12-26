@@ -1,10 +1,10 @@
 package routes
 
 import (
-	"backend/internal/https/handlers"
-	"backend/internal/https/middlewares"
-	"backend/internal/mcp"
-	"backend/internal/repositories"
+	"backend/pkg/https/handlers"
+	"backend/pkg/https/middlewares"
+	"backend/pkg/mcp"
+	"backend/pkg/repositories"
 	"time"
 
 	"github.com/gofiber/fiber/v3"

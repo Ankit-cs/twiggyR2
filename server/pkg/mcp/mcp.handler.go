@@ -1,11 +1,11 @@
 package mcp
 
 import (
-	"backend/internal/geo"
-	"backend/internal/https/middlewares"
-	"backend/internal/models"
-	"backend/internal/repositories"
-	"backend/internal/services"
+	"backend/pkg/geo"
+	"backend/pkg/https/middlewares"
+	"backend/pkg/models"
+	"backend/pkg/repositories"
+	"backend/pkg/services"
 	"encoding/json"
 	"errors"
 

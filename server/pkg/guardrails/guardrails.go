@@ -1,7 +1,7 @@
 package guardrails
 
 import (
-	"backend/internal/models"
+	"backend/pkg/models"
 	"crypto/hmac"
 	"crypto/rand"
 	"crypto/sha256"

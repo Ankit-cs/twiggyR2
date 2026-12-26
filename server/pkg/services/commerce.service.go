@@ -1,14 +1,14 @@
 package services
 
 import (
-	"backend/internal/audit"
-	"backend/internal/config"
-	"backend/internal/geo"
-	"backend/internal/guardrails"
-	"backend/internal/models"
-	"backend/internal/nlp"
-	"backend/internal/repositories"
-	"backend/internal/weather"
+	"backend/pkg/audit"
+	"backend/pkg/config"
+	"backend/pkg/geo"
+	"backend/pkg/guardrails"
+	"backend/pkg/models"
+	"backend/pkg/nlp"
+	"backend/pkg/repositories"
+	"backend/pkg/weather"
 	"fmt"
 	"math"
 	"sort"

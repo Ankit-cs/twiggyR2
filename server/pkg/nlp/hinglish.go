@@ -1,7 +1,7 @@
 package nlp
 
 import (
-	"backend/internal/models"
+	"backend/pkg/models"
 	"regexp"
 	"strconv"
 	"strings"
