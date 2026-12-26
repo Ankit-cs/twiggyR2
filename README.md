@@ -4,6 +4,23 @@
 
 Built for **India AI Open 2026 (AI Engineer — Build Track)**. Twiggy Genie pairs a **Go + Fiber v3** commerce and Remote MCP server (`server/`) with a **Next.js 16** conversational web app (`frontend/`) across **6 Indian cities** (**Bengaluru, Mumbai, Delhi, Hyderabad, Chennai, Pune**), seeded with **120 restaurants** (`R001`–`R120`) and **3,000 dishes** (`D0001`–`D3000`).
 
+| Resource | Link |
+| --- | --- |
+| **Live Web App** | **https://twiggy2.vercel.app** |
+| **Repository** | **https://github.com/Ankit-cs/paypal** |
+
+---
+
+## Tech Stack
+
+| Layer | Technology |
+| --- | --- |
+| **Backend API & MCP Server** | Go 1.26, Fiber v3 (`gofiber/fiber/v3`), `golang-jwt/jwt/v5`, `x/crypto/bcrypt`, Vercel Go Serverless (`api/index.go`) |
+| **Frontend Web App** | Next.js 16 (App Router, Turbopack), React 19, TypeScript 5, Tailwind CSS v4, Lucide Icons |
+| **MCP Protocol** | Streamable HTTP JSON-RPC 2.0 (`POST /mcp`, 15 typed tools, per-user Bearer JWT) |
+| **AI & Voice (Optional / Free Tier)** | Gemini 2.5 Flash, Groq Llama 3.3 70B & Whisper (`whisper-large-v3-turbo`), Sarvam AI (`saaras:v3`), Browser Web Speech API |
+| **Data & Weather** | Embedded JSON dataset (`//go:embed`, `120` restaurants / `3,000` dishes), Neon PostgreSQL schema (`001_twiggy_schema.sql`), Open-Meteo API |
+
 ---
 
 ## Feature Status
