@@ -1,0 +1,47 @@
+{
+  "users": [
+    {
+      "id": "U_0c21afb52888",
+      "email": "eval-d24e09d1fd81@twiggy.local",
+      "name": "Eval User d24e09d1fd81",
+      "password_hash": "eval-only",
+      "address": "Bengaluru Central",
+      "city": "Bengaluru",
+      "lat": 12.9716,
+      "lng": 77.5946,
+      "diet": "veg",
+      "allergens": [
+        "peanuts"
+      ],
+      "budget": 500,
+      "is_eval_user": true,
+      "created_at": "2026-12-26T11:57:31Z"
+    }
+  ],
+  "carts": {
+    "U_0c21afb52888": {
+      "user_id": "U_0c21afb52888",
+      "restaurant_id": "R007",
+      "items": [
+        {
+          "dish_id": "D0169",
+          "restaurant_id": "R007",
+          "name": "Gulab Jamun (Regular)",
+          "price": 148,
+          "quantity": 1,
+          "veg_type": "veg",
+          "jain_friendly": false,
+          "spice_level": 1,
+          "allergens": [
+            "dairy",
+            "gluten"
+          ],
+          "prep_minutes": 10
+        }
+      ],
+      "updated_at": "2026-12-26T12:19:14Z"
+    }
+  },
+  "orders": [],
+  "used_confirmations": {}
+}
