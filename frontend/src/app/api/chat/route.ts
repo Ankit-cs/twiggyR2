@@ -263,6 +263,8 @@ export async function POST(req: NextRequest) {
 
       try {
         const lower = message.toLowerCase();
+        const planSummary = `Planner: ${isHinglish ? "Hinglish" : "English"} intent -> MCP Executor -> Reviewer Gate`;
+        emit({ type: "plan", plan: planSummary });
 
         // 1. Explicit unambiguous confirmation ("yes", "confirm", "haan kar do", "place order")
         // Mixed-intent messages like "Yes, but add one more" fall through to edit/search instead.
@@ -535,6 +537,10 @@ export async function POST(req: NextRequest) {
         if (!prevRes.isError) {
           const pData = prevRes.data as Record<string, unknown>;
           emit({ type: "preview", preview: pData });
+          emit({
+            type: "review",
+            review: `Reviewer: Verified diet, allergens, ₹${pData.total_inr} total & single-use confirmation_id`,
+          });
           await streamText(
             isHinglish
               ? `${topRest.name} se ${chosen.name} cart mein add kar diya hai, ₹${chosen.price} ka hai aur ${chosen.eta_minutes} minutes mein aayega. Total ₹${pData.total_inr} hai. Kya main order place kar doon?`

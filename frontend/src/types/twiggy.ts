@@ -145,6 +145,8 @@ export interface ChatMessage {
   id: string;
   role: "user" | "assistant";
   content: string;
+  plan?: string;
+  review?: string;
   toolTraces?: ToolTrace[];
   preview?: PreviewOrderResponse | null;
   createdAt: string;

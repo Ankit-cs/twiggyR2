@@ -223,12 +223,87 @@ func (h *Handler) HandlePost(c fiber.Ctx) error {
 			"id":      req.ID,
 			"result": fiber.Map{
 				"protocolVersion": proto,
-				"capabilities":    fiber.Map{"tools": fiber.Map{}},
-				"serverInfo":      fiber.Map{"name": "twiggy-mcp-server", "version": "1.0.0"},
+				"capabilities": fiber.Map{
+					"tools":     fiber.Map{},
+					"resources": fiber.Map{},
+					"prompts":   fiber.Map{},
+				},
+				"serverInfo": fiber.Map{"name": "twiggy-mcp-server", "version": "1.1.0"},
 			},
 		})
 	case "notifications/initialized":
 		return c.SendStatus(fiber.StatusNoContent)
+	case "resources/list":
+		return c.JSON(fiber.Map{
+			"jsonrpc": "2.0",
+			"id":      req.ID,
+			"result": fiber.Map{
+				"resources": []fiber.Map{
+					{"uri": "twiggy://profile", "name": "User Guardrail Profile", "mimeType": "application/json"},
+					{"uri": "twiggy://cart", "name": "Authenticated User Cart", "mimeType": "application/json"},
+					{"uri": "twiggy://audit/verify", "name": "SHA-256 Audit Chain Verification", "mimeType": "application/json"},
+				},
+			},
+		})
+	case "resources/read":
+		uri, _ := req.Params["uri"].(string)
+		var payload any
+		switch uri {
+		case "twiggy://profile":
+			payload = user.ToPublic()
+		case "twiggy://cart":
+			payload = h.svc.ViewCart(user)
+		case "twiggy://audit/verify":
+			okChain, count, reason := h.svc.AuditLedger().VerifyChain()
+			payload = fiber.Map{"valid": okChain, "entries": count, "reason": reason}
+		default:
+			return c.Status(fiber.StatusNotFound).JSON(fiber.Map{
+				"jsonrpc": "2.0",
+				"id":      req.ID,
+				"error":   fiber.Map{"code": -32002, "message": "Resource not found: " + uri},
+			})
+		}
+		text, _ := json.MarshalIndent(payload, "", "  ")
+		return c.JSON(fiber.Map{
+			"jsonrpc": "2.0",
+			"id":      req.ID,
+			"result": fiber.Map{
+				"contents": []fiber.Map{{"uri": uri, "mimeType": "application/json", "text": string(text)}},
+			},
+		})
+	case "prompts/list":
+		return c.JSON(fiber.Map{
+			"jsonrpc": "2.0",
+			"id":      req.ID,
+			"result": fiber.Map{
+				"prompts": []fiber.Map{
+					{"name": "safe_food_order", "description": "Order food safely respecting user diet, allergens, budget, and preview confirmation."},
+					{"name": "hinglish_food_order", "description": "Order food in warm Roman-script Hinglish respecting all user guardrails."},
+				},
+			},
+		})
+	case "prompts/get":
+		pName, _ := req.Params["name"].(string)
+		instruction := "Enforce diet=" + string(user.Diet) + ", city=" + user.City + ". Always call preview_order and wait for explicit user confirmation before place_order."
+		if pName == "hinglish_food_order" {
+			instruction += " Reply in polite Roman-script Hinglish using 'aap' in 1-3 short sentences."
+		} else if pName != "safe_food_order" {
+			return c.Status(fiber.StatusNotFound).JSON(fiber.Map{
+				"jsonrpc": "2.0",
+				"id":      req.ID,
+				"error":   fiber.Map{"code": -32602, "message": "Prompt not found: " + pName},
+			})
+		}
+		return c.JSON(fiber.Map{
+			"jsonrpc": "2.0",
+			"id":      req.ID,
+			"result": fiber.Map{
+				"description": pName,
+				"messages": []fiber.Map{
+					{"role": "user", "content": fiber.Map{"type": "text", "text": instruction}},
+				},
+			},
+		})
 	case "tools/list":
 		return c.JSON(fiber.Map{
 			"jsonrpc": "2.0",

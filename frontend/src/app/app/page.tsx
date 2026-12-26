@@ -376,7 +376,15 @@ export default function GenieWorkspacePage() {
         for (const line of lines) {
           if (!line.trim()) continue;
           const ev = JSON.parse(line);
-          if (ev.type === "tool_call") {
+          if (ev.type === "plan") {
+            setMessages((prev) =>
+              prev.map((m) => (m.id === assistantId ? { ...m, plan: ev.plan } : m))
+            );
+          } else if (ev.type === "review") {
+            setMessages((prev) =>
+              prev.map((m) => (m.id === assistantId ? { ...m, review: ev.review } : m))
+            );
+          } else if (ev.type === "tool_call") {
             const trace: ToolTrace = {
               id: ev.id,
               tool: ev.tool,
@@ -553,6 +561,11 @@ export default function GenieWorkspacePage() {
                   m.role === "user" ? "items-end" : "items-start"
                 }`}
               >
+                {m.plan && (
+                  <div className="mb-1.5 rounded-full bg-[#005C47]/10 px-3 py-0.5 font-mono text-[10px] font-bold text-[#005C47]">
+                    {m.plan}
+                  </div>
+                )}
                 {m.toolTraces && m.toolTraces.length > 0 && (
                   <div className="mb-2 w-full max-w-xl space-y-1.5">
                     {m.toolTraces.map((t) => {
@@ -621,6 +634,11 @@ export default function GenieWorkspacePage() {
                 >
                   {m.content ? renderFormattedText(m.content) : sending ? "Thinking..." : ""}
                 </div>
+                {m.review && (
+                  <div className="mt-1 rounded-full bg-[#E0F354] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#005C47]">
+                    {m.review}
+                  </div>
+                )}
                 {m.role === "assistant" && m.content && (
                   <button
                     type="button"
