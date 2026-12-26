@@ -148,7 +148,6 @@ go run ./cmd/eval --soak
 | Document | Contents |
 | --- | --- |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Topology, 5-predicate HMAC binding, CMOP Pareto + MMR, Ask-vs-Act policy |
-| [WALKTHROUGH_PREPARATION.md](WALKTHROUGH_PREPARATION.md) | Judge Q&A and real soak/eval failure + fix notes |
+| [WALKTHROUGH_PREPARATION.md](WALKTHROUGH_PREPARATION.md) | Architecture Q&A and soak/eval notes |
 | [docs/MCP.md](docs/MCP.md) | Claude Desktop, Cursor, and MCP Inspector configuration |
-| [AI_USAGE.md](AI_USAGE.md) | Human vs. AI responsibility and verification log |
 | [CHANGELOG.md](CHANGELOG.md) | Release summary (`v1.0.0`) |
