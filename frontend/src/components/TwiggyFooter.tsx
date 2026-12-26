@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-const GITHUB_REPO_URL = "https://github.com/Ankit-cs/paypal";
+const GITHUB_REPO_URL = "https://github.com/Ankit-cs/twiggyR2";
 
 export function TwiggyFooter() {
   return (

@@ -7,7 +7,7 @@ Built for **India AI Open 2026 (AI Engineer — Build Track)**. Twiggy Genie pai
 | Resource | Link |
 | --- | --- |
 | **Live Web App** | **https://twiggy2.vercel.app** |
-| **Repository** | **https://github.com/Ankit-cs/paypal** |
+| **Repository** | **https://github.com/Ankit-cs/twiggyR2** |
 
 ---
 
@@ -74,10 +74,11 @@ flowchart LR
   G --> DB[("JSON Store (data/state.json)<br/>+ Neon Postgres Schema")]
 ```
 
-### Why Code-Enforced Safety Matters
-1. **Zero-Trust State Binding:** `preview_order` hashes the sorted cart and mints a single-use, 5-minute HMAC-SHA256 `confirmation_id`; any cart edit immediately revokes it (`RevokePendingConfirmation`).
-2. **Transitive Allergen Closure $A^*(d)$:** Blocks both explicit `allergens` and compound dish-name ingredients (`paneer`, `kaju`, `satay`, `anda`, `prawn`), and treats `nil` allergen metadata as unsafe.
-3. **3-Layer Prompt Injection Defense:** Strips control-plane directives, wraps restaurant descriptions in `<untrusted_menu_data>`, and enforces all rules deterministically at `/mcp`.
+### Why Code-Enforced Safety & Resilience Matter
+1. **Zero-Trust State Binding:** `preview_order` hashes `(user_id, sorted_cart, diet, sorted_allergens, restaurant_open)` via `ComputeStateHash` and mints a single-use, 5-minute HMAC-SHA256 `confirmation_id`; any cart or profile edit immediately revokes it (`RevokePendingConfirmation`).
+2. **Go Concurrency & Resilience:** Per-user `[64]sync.Mutex` striped locking (`LockUser`) prevents parallel tool-call races; `Idempotency-Key` middleware deduplicates retries on `POST /api/orders` & `POST /api/cart/items`; 3-state `CircuitBreaker` guards Open-Meteo & Gemini/Groq failover; `CheckoutGroupOrder` uses compensating Saga rollback on partial failure; and errors return structured `recovery_action` hints.
+3. **Transitive Allergen Closure $A^*(d)$:** Blocks explicit `allergens`, compound dish-name ingredients (`paneer`, `kaju`, `satay`, `anda`, `prawn`), and `nil` allergen metadata, returning up to 3 safe alternatives on blocked `add_to_cart`.
+4. **3-Layer Prompt Injection Defense:** Strips control-plane directives, wraps restaurant descriptions in `<untrusted_menu_data>`, and enforces all rules deterministically at `/mcp`.
 
 ---
 

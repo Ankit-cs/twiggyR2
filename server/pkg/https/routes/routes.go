@@ -16,6 +16,7 @@ type RouteDependencies struct {
 	CommerceHandler       *handlers.CommerceHandler
 	AuthMiddleware        *middlewares.AuthMiddleware
 	IdempotencyMiddleware *middlewares.IdempotencyMiddleware
+	RateLimitMiddleware   *middlewares.RateLimitMiddleware
 	MCPHandler            *mcp.Handler
 }
 
@@ -33,7 +34,7 @@ func Register(app *fiber.App, deps RouteDependencies) {
 	})
 
 	// Required eval token contract + auth routes
-	api.Post("/eval/token", deps.AuthHandler.EvalToken)
+	api.Post("/eval/token", deps.RateLimitMiddleware.Handle, deps.AuthHandler.EvalToken)
 	auth := api.Group("/auth")
 	auth.Post("/register", deps.AuthHandler.Register)
 	auth.Post("/login", deps.AuthHandler.Login)
@@ -69,5 +70,5 @@ func Register(app *fiber.App, deps RouteDependencies) {
 	api.Post("/group/:code/checkout", deps.AuthMiddleware.RequireAuth, deps.CommerceHandler.CheckoutGroupOrder)
 
 	// Remote MCP Server (Streamable HTTP JSON-RPC 2.0)
-	app.Post("/mcp", deps.MCPHandler.HandlePost)
+	app.Post("/mcp", deps.RateLimitMiddleware.Handle, deps.MCPHandler.HandlePost)
 }

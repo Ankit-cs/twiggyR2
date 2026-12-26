@@ -35,6 +35,7 @@ func New(cfg config.Config, store *repositories.Store) *fiber.App {
 	commerceHandler := handlers.NewCommerceHandler(commerceService)
 	authMiddleware := middlewares.NewAuthMiddleware(authService, store)
 	idempotencyMiddleware := middlewares.NewIdempotencyMiddleware(10 * time.Minute)
+	rateLimitMiddleware := middlewares.NewRateLimitMiddleware(120, time.Minute)
 	mcpHandler := mcp.NewHandler(authMiddleware, commerceService, store)
 
 	routes.Register(app, routes.RouteDependencies{
@@ -43,6 +44,7 @@ func New(cfg config.Config, store *repositories.Store) *fiber.App {
 		CommerceHandler:       commerceHandler,
 		AuthMiddleware:        authMiddleware,
 		IdempotencyMiddleware: idempotencyMiddleware,
+		RateLimitMiddleware:   rateLimitMiddleware,
 		MCPHandler:            mcpHandler,
 	})
 
