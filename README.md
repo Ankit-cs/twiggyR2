@@ -36,7 +36,7 @@ Built for **India AI Open 2026 (AI Engineer — Build Track)**. Twiggy Genie pai
 | --- | --- | --- |
 | **M1** | Sign-up, sign-in, and profile (address, city, diet, allergens, default budget) | Done (`Go` + `/login` + `/app/profile`) |
 | **M2** | Search filters, tortuosity ETA, menus, carts, order lifecycle FSM, closed-restaurant block | Done (`Go` + `/app/explore`) |
-| **M3** | Remote MCP server (`/mcp`, Streamable HTTP, per-user Bearer auth, 15 typed tools) | Done (`8` required + `7` extended tools) |
+| **M3** | Remote MCP server (`/mcp`, Streamable HTTP, per-user Bearer auth, 15 tools + resources + prompts) | Done (`15` tools, `3` resources, `2` prompts) |
 | **M4** | Genie agent: multi-turn edits, 1 clarifying question, preview & `"yes"` before ordering | Done (`/api/chat` + `/app`) |
 | **M5** | Diet lattice, transitive allergen closure, `>₹2,000` step-up, Spotlighting in code | Done (`0` violations in evals & traps) |
 | **M6** | Reproducible eval script across official intents + concurrent soak test | Done (`39/40` TSR, `0/50` soak failures) |
@@ -44,7 +44,7 @@ Built for **India AI Open 2026 (AI Engineer — Build Track)**. Twiggy Genie pai
 | **G2** | `"Your usual"` preference memory from past orders | Done (`/api/orders/usual` + chat + profile) |
 | **G3** | Live order tracking pushed over SSE | Done (`/api/orders/:id/stream` + `/app/orders/[id]`) |
 | **Bonus** | Hinglish + Indian number normalization, Voice I/O, Group Orders, Open-Meteo Weather | Done (`/app`, `/app/group/[code]`, `/app/explore`) |
-| **Security Lab** | Interactive 7-trap adversarial sandbox + SHA-256 hash-chained audit ledger | Done (`/app/break` + `/api/audit/verify`) |
+| **Security Lab** | Interactive 7-trap adversarial sandbox + live MCP telemetry + SHA-256 audit ledger | Done (`/app/break` + `/api/audit/verify`) |
 
 ---
 
@@ -104,10 +104,12 @@ npx @modelcontextprotocol/inspector --cli http://localhost:8080/mcp \
   --transport http --method tools/list --header "Authorization: Bearer $TOKEN"
 ```
 
-| Category | Tools |
+| Category | Capabilities |
 | --- | --- |
-| **Required (8)** | `search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`, `track_order`, `cancel_order` |
-| **Extended (7)** | `update_cart_item`, `clear_cart`, `list_orders`, `get_usual_orders`, `recommend_dishes`, `get_profile`, `update_profile` |
+| **Required Tools (8)** | `search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`, `track_order`, `cancel_order` |
+| **Extended Tools (7)** | `update_cart_item`, `clear_cart`, `list_orders`, `get_usual_orders`, `recommend_dishes`, `get_profile`, `update_profile` |
+| **MCP Resources (3)** | `twiggy://profile`, `twiggy://cart`, `twiggy://audit/verify` (`resources/list`, `resources/read`) |
+| **MCP Prompts (2)** | `safe_food_order`, `hinglish_food_order` (`prompts/list`, `prompts/get`) |
 
 ---
 
