@@ -261,4 +261,22 @@ func TestDatasetAndGuardrailsAndOrderFlow(t *testing.T) {
 	if ok, count, reason := svc.AuditLedger().VerifyChain(); !ok || count == 0 {
 		t.Fatalf("audit chain verification failed: ok=%v count=%d reason=%s", ok, count, reason)
 	}
+
+	// Profile-bound state hash invalidation & mode="set" removal
+	svc.ClearCart(&vegUser)
+	if _, err := svc.AddToCartWithMode(&vegUser, safeDish.ID, 2, "set", false); err != nil {
+		t.Fatalf("AddToCartWithMode set failed: %v", err)
+	}
+	profPrev, err := svc.PreviewOrder(&vegUser)
+	if err != nil {
+		t.Fatalf("PreviewOrder for profile-hash test failed: %v", err)
+	}
+	vegUser.Diet = models.DietJain // Profile changed after preview
+	_, err = svc.PlaceOrder(&vegUser, profPrev.ConfirmationID, false)
+	assertCommerceErr(t, err, "STALE_CONFIRMATION_ID")
+	vegUser.Diet = models.DietVeg
+	viewAfterRemove, err := svc.AddToCartWithMode(&vegUser, safeDish.ID, 0, "set", false)
+	if err != nil || len(viewAfterRemove.Items) != 0 {
+		t.Fatalf("expected item removal with mode=set quantity=0, got %+v err=%v", viewAfterRemove, err)
+	}
 }

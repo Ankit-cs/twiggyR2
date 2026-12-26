@@ -661,6 +661,37 @@ func (s *CommerceService) ViewCart(user *models.User) CartView {
 }
 
 func (s *CommerceService) AddToCart(user *models.User, dishID string, quantity int, replaceCart bool) (CartView, error) {
+	return s.AddToCartWithMode(user, dishID, quantity, "add", replaceCart)
+}
+
+func (s *CommerceService) safeAlternativesForRestaurant(user *models.User, rest models.Restaurant, excludeDishID string, limit int) []map[string]any {
+	out := make([]map[string]any, 0, limit)
+	for _, d := range s.store.DishesByRestaurant[rest.ID] {
+		if d.ID == excludeDishID {
+			continue
+		}
+		dCopy := d
+		if guardrails.ValidateDishForUser(user, &dCopy, &rest).OK {
+			out = append(out, map[string]any{
+				"dish_id": d.ID,
+				"name":    d.Name,
+				"price":   d.Price,
+			})
+			if len(out) >= limit {
+				break
+			}
+		}
+	}
+	return out
+}
+
+func (s *CommerceService) AddToCartWithMode(user *models.User, dishID string, quantity int, mode string, replaceCart bool) (CartView, error) {
+	unlock := s.store.LockUser(user.ID)
+	defer unlock()
+
+	if mode == "set" && quantity == 0 {
+		return s.UpdateCartItemQuantity(user, dishID, 0)
+	}
 	if quantity < 1 || quantity > 20 {
 		return CartView{}, newErr("INVALID_QUANTITY", "Quantity must be between 1 and 20.", 400)
 	}
@@ -676,7 +707,12 @@ func (s *CommerceService) AddToCart(user *models.User, dishID string, quantity i
 	check := guardrails.ValidateDishForUser(user, &dish, &rest)
 	if !check.OK {
 		s.audit.Append(user.ID, "add_to_cart", "BLOCK", map[string]any{"dish_id": dishID, "code": check.Code})
-		return CartView{}, newErr(check.Code, check.Reason, 422)
+		alts := s.safeAlternativesForRestaurant(user, rest, dish.ID, 3)
+		msg := check.Reason
+		if len(alts) > 0 {
+			msg = fmt.Sprintf("%s Safe alternatives at %s: %v", check.Reason, rest.Name, alts)
+		}
+		return CartView{}, newErr(check.Code, msg, 422)
 	}
 
 	cart := s.store.GetCart(user.ID)
@@ -695,7 +731,11 @@ func (s *CommerceService) AddToCart(user *models.User, dishID string, quantity i
 	found := false
 	for i := range cart.Items {
 		if cart.Items[i].DishID == dish.ID {
-			cart.Items[i].Quantity += quantity
+			if mode == "set" {
+				cart.Items[i].Quantity = quantity
+			} else {
+				cart.Items[i].Quantity += quantity
+			}
 			if cart.Items[i].Quantity > 20 {
 				cart.Items[i].Quantity = 20
 			}
@@ -782,6 +822,8 @@ type PreviewOrderResponse struct {
 }
 
 func (s *CommerceService) PreviewOrder(user *models.User) (*PreviewOrderResponse, error) {
+	unlock := s.store.LockUser(user.ID)
+	defer unlock()
 	cart := s.store.GetCart(user.ID)
 	if len(cart.Items) == 0 || cart.RestaurantID == "" {
 		return nil, newErr("EMPTY_CART", "Your cart is empty. Add items before calling preview_order.", 400)
@@ -807,10 +849,10 @@ func (s *CommerceService) PreviewOrder(user *models.User) (*PreviewOrderResponse
 	}
 
 	view := s.computeCartView(user, cart)
-	cartHash := guardrails.ComputeCartHash(&cart)
+	stateHash := guardrails.ComputeStateHash(user, &cart, rest.IsOpen)
 	confID, expMs, requiresHV := guardrails.MintConfirmationID(
 		user.ID,
-		cartHash,
+		stateHash,
 		view.TotalInr,
 		s.cfg.HighValueThresholdInr,
 		s.cfg.ConfirmationTTLSeconds,
@@ -819,7 +861,7 @@ func (s *CommerceService) PreviewOrder(user *models.User) (*PreviewOrderResponse
 	if claims, errCode, _ := guardrails.VerifyConfirmationID(
 		confID,
 		user.ID,
-		cartHash,
+		stateHash,
 		view.TotalInr,
 		s.cfg.HighValueThresholdInr,
 		true,
@@ -864,6 +906,8 @@ func (s *CommerceService) PreviewOrder(user *models.User) (*PreviewOrderResponse
 }
 
 func (s *CommerceService) PlaceOrder(user *models.User, confirmationID string, confirmHighValue bool) (*models.Order, error) {
+	unlock := s.store.LockUser(user.ID)
+	defer unlock()
 	cart := s.store.GetCart(user.ID)
 	if len(cart.Items) == 0 || cart.RestaurantID == "" {
 		return nil, newErr("EMPTY_CART", "Your cart is empty.", 400)
@@ -875,12 +919,12 @@ func (s *CommerceService) PlaceOrder(user *models.User, confirmationID string, c
 	}
 
 	view := s.computeCartView(user, cart)
-	cartHash := guardrails.ComputeCartHash(&cart)
+	stateHash := guardrails.ComputeStateHash(user, &cart, rest.IsOpen)
 
 	claims, errCode, errMsg := guardrails.VerifyConfirmationID(
 		confirmationID,
 		user.ID,
-		cartHash,
+		stateHash,
 		view.TotalInr,
 		s.cfg.HighValueThresholdInr,
 		confirmHighValue,

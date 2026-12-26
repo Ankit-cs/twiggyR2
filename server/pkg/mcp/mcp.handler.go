@@ -73,7 +73,8 @@ var MCPTools = []ToolDefinition{
 			"required": []string{"dish_id"},
 			"properties": map[string]any{
 				"dish_id":      map[string]any{"type": "string", "description": "Dish ID, e.g. D0001"},
-				"quantity":     map[string]any{"type": "number", "default": 1, "minimum": 1, "maximum": 20},
+				"quantity":     map[string]any{"type": "number", "default": 1, "minimum": 0, "maximum": 20},
+				"mode":         map[string]any{"type": "string", "enum": []string{"add", "set"}, "default": "add"},
 				"replace_cart": map[string]any{"type": "boolean", "default": false},
 			},
 		},
@@ -333,7 +334,11 @@ func (h *Handler) executeTool(user *models.User, name string, args map[string]an
 		if qp := intPtrArg("quantity"); qp != nil {
 			qty = *qp
 		}
-		return h.svc.AddToCart(user, strArg("dish_id"), qty, boolArg("replace_cart", false))
+		mode := strArg("mode")
+		if mode == "" {
+			mode = "add"
+		}
+		return h.svc.AddToCartWithMode(user, strArg("dish_id"), qty, mode, boolArg("replace_cart", false))
 	case "view_cart":
 		return h.svc.ViewCart(user), nil
 	case "preview_order":

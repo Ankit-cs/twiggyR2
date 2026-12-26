@@ -242,6 +242,21 @@ func ComputeCartHash(cart *models.Cart) string {
 	return hex.EncodeToString(sum[:8])
 }
 
+// ComputeStateHash binds confirmation_id to BOTH cart state AND user diet/allergens + restaurant open status.
+func ComputeStateHash(user *models.User, cart *models.Cart, restaurantOpen bool) string {
+	cartDigest := ComputeCartHash(cart)
+	allergens := make([]string, 0, len(user.Allergens))
+	for _, a := range user.Allergens {
+		if norm := NormalizeAllergen(a); norm != "" {
+			allergens = append(allergens, norm)
+		}
+	}
+	sort.Strings(allergens)
+	raw := fmt.Sprintf("%s|%s|%s|%s|%v", user.ID, cartDigest, user.Diet, strings.Join(allergens, ","), restaurantOpen)
+	sum := sha256.Sum256([]byte(raw))
+	return hex.EncodeToString(sum[:8])
+}
+
 type ConfirmationClaims struct {
 	UserID               string
 	CartHash             string

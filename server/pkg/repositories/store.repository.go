@@ -6,6 +6,7 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"encoding/json"
+	"hash/fnv"
 	"os"
 	"path/filepath"
 	"sort"
@@ -24,6 +25,7 @@ type Store struct {
 	seenDishes         map[string]map[string]struct{}
 	pendingNonces      map[string]string // userID -> latest confirmation nonce for immediate revocation
 	groupOrders        map[string]*models.GroupOrder
+	userStripes        [64]sync.Mutex // Per-user striped mutex for linearizable cart/checkout mutations
 	state              models.PersistedState
 	stateFile          string
 }
@@ -114,6 +116,16 @@ func randomHex(nBytes int) string {
 	b := make([]byte, nBytes)
 	_, _ = rand.Read(b)
 	return hex.EncodeToString(b)
+}
+
+func (s *Store) LockUser(userID string) func() {
+	h := fnv.New32a()
+	_, _ = h.Write([]byte(userID))
+	idx := h.Sum32() % 64
+	s.userStripes[idx].Lock()
+	return func() {
+		s.userStripes[idx].Unlock()
+	}
 }
 
 func (s *Store) GetUserByID(id string) (*models.User, bool) {
