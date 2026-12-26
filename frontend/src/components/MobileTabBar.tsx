@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Compass, ShieldAlert, Sparkles, User as UserIcon, Users } from "lucide-react";
+import { Compass, Receipt, ShieldAlert, Sparkles, User as UserIcon, Users } from "lucide-react";
 
 const TABS = [
   { href: "/app", label: "Genie", icon: Sparkles },
   { href: "/app/explore", label: "Explore", icon: Compass },
+  { href: "/app/orders", label: "Orders", icon: Receipt },
   { href: "/app/group", label: "Group", icon: Users },
   { href: "/app/break", label: "Break", icon: ShieldAlert },
   { href: "/app/profile", label: "Profile", icon: UserIcon },

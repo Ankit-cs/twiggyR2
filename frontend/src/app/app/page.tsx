@@ -449,6 +449,9 @@ export default function GenieWorkspacePage() {
             );
           } else if (ev.type === "preview") {
             setPreview(ev.preview);
+            setMessages((prev) =>
+              prev.map((m) => (m.id === assistantId ? { ...m, preview: ev.preview } : m))
+            );
             await refreshCart();
           } else if (ev.type === "order_placed") {
             setPreview(null);
@@ -682,6 +685,36 @@ export default function GenieWorkspacePage() {
                 {m.review && (
                   <div className="mt-1 rounded-full bg-[#E0F354] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#005C47]">
                     {m.review}
+                  </div>
+                )}
+                {m.preview && preview?.confirmation_id === m.preview.confirmation_id && (
+                  <div className="mt-2 w-full max-w-xl rounded-2xl border border-[#005C47]/25 bg-white p-3.5 shadow-sm">
+                    <div className="flex items-center justify-between text-xs font-black text-[#005C47]">
+                      <span>Order Preview · {m.preview.restaurant_name}</span>
+                      <span>₹{m.preview.total_inr} · {m.preview.eta_minutes}m</span>
+                    </div>
+                    <p className="mt-1 text-[11px] text-[#5C5B55]">
+                      {m.preview.items.map((i) => `${i.name} ×${i.quantity}`).join(", ")}
+                    </p>
+                    <div className="mt-2.5 flex gap-2">
+                      {m.preview.requires_high_value_confirmation ? (
+                        <button
+                          type="button"
+                          onClick={() => handleConfirmOrder(true)}
+                          className="rounded-full bg-[#FD550A] px-4 py-1.5 text-[11px] font-black uppercase text-white hover:bg-[#E04704]"
+                        >
+                          Confirm High Value (&gt;₹2,000) &amp; Place Order
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => handleConfirmOrder(false)}
+                          className="rounded-full bg-[#FD550A] px-4 py-1.5 text-[11px] font-black uppercase text-white hover:bg-[#E04704]"
+                        >
+                          Yes, Place Order · ₹{m.preview.total_inr}
+                        </button>
+                      )}
+                    </div>
                   </div>
                 )}
                 {m.role === "assistant" && m.content && (

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useTwiggy } from "@/context/TwiggyContext";
-import { LogOut, Sparkles, Compass, User as UserIcon, ShieldCheck, ShieldAlert, Users } from "lucide-react";
+import { LogOut, Sparkles, Compass, User as UserIcon, ShieldCheck, ShieldAlert, Users, Receipt } from "lucide-react";
 import { MobileTabBar } from "./MobileTabBar";
 
 export function TwiggyNav() {
@@ -14,6 +14,7 @@ export function TwiggyNav() {
   const navItems = [
     { href: "/app", label: "Genie Chat", icon: Sparkles },
     { href: "/app/explore", label: "Explore Menu", icon: Compass },
+    { href: "/app/orders", label: "Orders", icon: Receipt },
     { href: "/app/group", label: "Group", icon: Users },
     { href: "/app/break", label: "Break Lab", icon: ShieldAlert },
     { href: "/app/profile", label: "Profile", icon: UserIcon },
