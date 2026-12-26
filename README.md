@@ -18,6 +18,18 @@ Built for **India AI Open 2026 (AI Engineer — Build Track)**. Twiggy Genie pai
 
 ---
 
+## Problem & Solution
+
+**Problem:** Generic LLM ordering wrappers rely on system prompts to protect allergies, diets, and budgets — which fail silently under multi-turn edits, Hinglish phrasing, unknown allergen metadata, or prompt injections hidden in restaurant descriptions.
+
+**Solution:** Twiggy Genie separates **language understanding** from **execution authority**:
+1. **The LLM / Parser interprets natural language** (English, Hindi, Hinglish + Indian number words).
+2. **Constraint & Pareto Engine** filters and ranks feasible dishes strictly (diet lattice, transitive allergen closure $A^*(d)$, true-total budget, tortuosity ETA, Open-Meteo weather).
+3. **Shared MCP Execution (`POST /mcp`)** runs the exact same 15 tools, 3 resources, and 2 prompts for Genie, external MCP clients, and automated judges.
+4. **Zero-Trust State Machine** enforces tighten-only budgets, single-use 5-predicate HMAC confirmations, immediate revocation on cart/profile edits, and two-stage `>₹2,000` approval.
+
+---
+
 ## Tech Stack
 
 | Layer | Technology |
@@ -122,6 +134,17 @@ Measured across `server/` and `frontend/src/` (excluding `node_modules` and `dat
 | **Backend (`server/`)** | Go 1.26 + Fiber v3 | 19 `.go` files | **3,902** |
 | **Frontend (`frontend/src/`)** | TypeScript + Next.js 16 + React 19 | 58 `.ts`/`.tsx` files | **10,714** |
 | **Total Application Source** | **Go + TypeScript** | **77 files** | **14,616** |
+
+---
+
+## Public Demo & Registration
+
+1. Visit **https://twiggy2.vercel.app/login** and sign up with any email or click **Instant Demo Session** (`POST /api/eval/token`).
+2. Configure your diet (`veg` / `jain` / `eggetarian` / `nonveg`), allergen exclusions, city, and default budget on `/app/profile`.
+3. Open **https://twiggy2.vercel.app/app** and try:
+   - `"order something spicy under ₹300 in 30 mins, no peanuts, I'm vegetarian"`
+   - `"kuch teekha veg mangwa do 350 ke andar"`
+4. Inspect the **Planner → MCP Tool Traces → Reviewer → ConstraintProof** preview, then reply `"yes"` or click **Yes, Place Order** to watch live SSE tracking.
 
 ---
 
